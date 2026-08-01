@@ -1,0 +1,50 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- 1. ระบบบิน
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(100000, 100000, 100000) -- แรงเยอะพอให้ลอย
+bv.Velocity = Vector3.new(0, 0, 0)
+bv.Parent = hrp
+
+local flying = false
+
+-- 2. สร้าง GUI RayField สีน้ำเงิน
+local gui = Instance.new("ScreenGui")
+gui.Name = "RayFieldGui"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Text = "บิน: ปิด"
+toggleBtn.Size = UDim2.new(0, 120, 0, 40)
+toggleBtn.Position = UDim2.new(0, 10, 0, 10)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255) -- สีน้ำเงิน
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.Parent = gui
+
+local rayLine = Instance.new("Frame") -- เส้น RayField
+rayLine.Size = UDim2.new(0, 3, 0, 300)
+rayLine.Position = UDim2.new(0.5, -1.5, 0.5, 0)
+rayLine.BackgroundColor3 = Color3.fromRGB(0, 170, 255) -- สีน้ำเงิน
+rayLine.BorderSizePixel = 0
+rayLine.Visible = false
+rayLine.Parent = gui
+
+-- 3. กดปุ่มเพื่อเปิด/ปิดบิน + แสดง RayField
+toggleBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	bv.Velocity = flying and Vector3.new(0, 50, 0) or Vector3.new(0, 0, 0)
+	rayLine.Visible = flying
+	toggleBtn.Text = flying and "บิน: เปิด" or "บิน: ปิด"
+end)
+
+-- 4. ควบคุมทิศทางตอนบิน W A S D
+game:GetService("RunService").RenderStepped:Connect(function()
+	if flying then
+		local move = game:GetService("UserInputService"):GetMouse().Delta
+	-- หมุนเส้น RayField ตามเมาส์
+	rayLine.Rotation = move.X * 2
+	end
+end)
